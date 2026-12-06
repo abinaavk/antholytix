@@ -34,7 +34,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-change-in-production")
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "")
+if not app.config["SECRET_KEY"]:
+    raise RuntimeError("Set a private SECRET_KEY before starting")
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///antholytix.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -191,29 +193,22 @@ def ensure_schema():
         except Exception as e:
             pass
 
-        try:
-            admin_user = User.query.filter((User.email == "admin") | (User.email == "admin@antholytix.ai")).first()
-            admin_pw_hash = bcrypt.hashpw("admin".encode(), bcrypt.gensalt()).decode()
-            if not admin_user:
-                admin_user = User(
-                    name="Admin",
-                    email="admin",
-                    password_hash=admin_pw_hash,
-                    verified=True,
-                    is_admin=True,
-                    is_active=True
-                )
-                db.session.add(admin_user)
-                db.session.commit()
-            else:
-                admin_user.is_admin = True
-                admin_user.verified = True
-                admin_user.is_active = True
-                if not admin_user.password_hash or not bcrypt.checkpw("admin".encode(), admin_user.password_hash.encode()):
-                    admin_user.password_hash = admin_pw_hash
-                db.session.commit()
-        except Exception as e:
-            pass
+        admin_user = User.query.filter((User.email == "admin") | (User.email == "admin@antholytix.ai")).first()
+        if not admin_user:
+            password = os.environ.get("ADMIN_PASSWORD", "")
+            if not password:
+                raise RuntimeError("Set a private ADMIN_PASSWORD before first startup")
+            admin_user = User(
+                name="Admin",
+                email="admin",
+                password_hash=bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode(),
+                verified=True,
+                is_admin=True,
+                is_active=True
+            )
+            db.session.add(admin_user)
+            db.session.commit()
+        # Preserve existing account passwords and status on every restart.
 
 ensure_schema()
 
