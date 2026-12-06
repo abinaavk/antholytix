@@ -40,11 +40,11 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Edit `.env` with real values. At minimum set `SECRET_KEY`. OTP emails and
+Edit `.env` with real values. Set a private `SECRET_KEY` and, on first startup, a private `ADMIN_PASSWORD`. OTP emails and
 Google Sign-In are optional — signup still works without `SMTP_USER`/
 `SMTP_PASS`, it just won't be able to send the verification email.
 
-`app.py` loads `.env` through python-dotenv. Set a new private `SECRET_KEY`; never deploy with the public development fallback.
+`app.py` loads `.env` through python-dotenv. A missing or empty `SECRET_KEY` stops startup. A fresh database also needs `ADMIN_PASSWORD`; existing administrator passwords and status are preserved. The former public admin default must be rotated through the account password flow on existing installations. Changing the bootstrap variable alone does not rotate a stored password.
 
 ## 3. Create the database and seed demo labels
 
