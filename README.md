@@ -1,5 +1,12 @@
 # Antholytix AI
 
+Anthocyanin freshness and QR authenticity scanner built with Flask and JavaScript.
+
+**Tech stack:** Python, Flask, Flask-SQLAlchemy, SQLite by default, HTML/CSS and JavaScript.
+
+**Status:** TODO — owner to confirm active / finished / archived. See the existing verification notes for current implementation limits.
+
+
 Anthocyanin freshness + QR authenticity scanner — a single Flask app that
 serves the frontend (`templates/` + `static/`) and the API (`app.py`)
 together, so there's one thing to run and one thing to deploy.
@@ -37,9 +44,7 @@ Edit `.env` with real values. At minimum set `SECRET_KEY`. OTP emails and
 Google Sign-In are optional — signup still works without `SMTP_USER`/
 `SMTP_PASS`, it just won't be able to send the verification email.
 
-Flask doesn't load `.env` automatically — either `export` the variables in
-your shell, or add `from dotenv import load_dotenv; load_dotenv()` near the
-top of `app.py` (python-dotenv is already in requirements.txt).
+`app.py` loads `.env` through python-dotenv. Set a new private `SECRET_KEY`; never deploy with the public development fallback.
 
 ## 3. Create the database and seed demo labels
 
@@ -199,3 +204,7 @@ data" tag on the result instead of "Verified against your backend".
 | Method | Route |
 |---|---|
 | GET | `/health` |
+
+## Reuse
+
+TODO: Confirm whether this project is intended for reuse and choose a project license. Existing dependency/font/vendor notices keep their own terms; they do not license this entire repository.
